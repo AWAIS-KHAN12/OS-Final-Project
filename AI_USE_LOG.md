@@ -16,3 +16,6 @@ This document records which parts of the project were generated or assisted by a
 
 ## Phase 4
 - **Character device driver**: AI agent verified Linux 6.12 `class_create(name)` and `wait.h` APIs, wrote `modules/group_dev/group_dev_ioctl.h`, `group_dev.c`, `Makefile`, `tests/devtest.c`, and `docs/member4_explained.md`, and verified all concurrency, ioctl, blocking-read, and procfs stats paths live on the VM.
+
+## Phases 5?7
+- **Kernel build, verification & packaging**: AI agent automated `localmodconfig` + `scripts/config` flags, ran `make -j4`, verified GRUB fallback & boot outputs, executed the Phase 6 test suite + 3? load/unload stability test, generated and dry-run verified `group7.patch`, and merged all 4 feature branches with `--no-ff`. All artifacts and test logs were verified via real command output.

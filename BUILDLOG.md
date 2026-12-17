@@ -56,3 +56,25 @@
 3. **Verification**:
    - Loaded `group_dev.ko` (`insmod`) -> verified `/dev/group7` (`240, 0`) and `/proc/group7_stats`.
    - `sudo /tmp/devtest`: 0 failures across `IOCTL CLEAR/GET_COUNT`, `O_NONBLOCK` (`EAGAIN`), concurrent 2-writer test (`W1=40/40`, `W2=40/40`, 1120 bytes, 0 corruptions), partial write/read, full-buffer (`ENOSPC`), `EFAULT`, and blocking-read wakeup. Unloaded cleanly (`rmmod`).
+
+## Phase 5: Kernel Build, Installation & Boot Verification
+1. **Configuration**:
+   - `cp /boot/config-$(uname -r) .config && yes "" | make localmodconfig`
+   - Disabled `SYSTEM_TRUSTED_KEYS`, `SYSTEM_REVOCATION_KEYS`, `DEBUG_INFO_BTF`, `DEBUG_INFO_DWARF5` (`DEBUG_INFO_NONE=y`), set `CONFIG_LOCALVERSION="-G7-awaisos"` (`CONFIG_LOCALVERSION_AUTO` disabled), ran `make olddefconfig && make syncconfig`.
+   - *Note*: `make kernelrelease` only shows `6.12.90-G7-awaisos` after `make syncconfig` updates `include/config/auto.conf`.
+2. **Build & Install**:
+   - `make -j4` completed cleanly (`DONE:0`, `bzImage` = 13 MB), logged to `~/os_project/logs/build.log`.
+   - Created VMware snapshot `pre-kernel-install`, ran `sudo make modules_install && sudo make install`.
+   - Updated `/etc/default/grub` and `/etc/default/grub.d/50-cloudimg-settings.cfg` (`GRUB_TIMEOUT_STYLE=menu`, `GRUB_TIMEOUT=5`) and ran `sudo update-grub`.
+3. **Reboot & Module Rebuild**:
+   - Verified `uname -r` = `6.12.90-G7-awaisos`, `dmesg` banner (`OS=awaisos | Group G=7 | Roll No=232398`), and `/proc/sys/kernel/sched_rr_timeslice_ms` = `200`.
+   - Built `schedinfo.ko`, `memstat.ko`, and `group_dev.ko` against `/lib/modules/6.12.90-G7-awaisos/build`.
+
+## Phase 6: Full System Testing & Stability Cycling
+- Compiled all 4 test programs with `gcc -Wall -Wextra -Werror` and executed all required + bonus tests on `6.12.90-G7-awaisos`.
+- Verified `SCHED_RR` equal-priority `AvgBurstMs` doubled from `~91-94 ms` (stock `100 ms`) to `~199.7-199.9 ms` (`200 ms`).
+- Executed 3? `insmod`/`rmmod` cycles per module (`0 Oops / BUG / Call Trace` in `dmesg`); saved full 359-line output to `~/os_project/logs/test_log.txt`.
+
+## Phase 7: Patch Generation & Artifacts
+- Generated clean `group7.patch` (7 kernel source files, 242 lines) and verified `patch -p1 --dry-run` against `linux-6.12.90-pristine`.
+- Merged all 4 member branches into `main` with `--no-ff`.
