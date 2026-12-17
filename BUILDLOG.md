@@ -38,3 +38,11 @@
    - *Issue*: Initially, when parent shared CPU 0 with `SCHED_RR` children, the first child preempted the parent before the second child received its start message.
    - *Fix*: Pinned parent to CPU 1 while workers contended on CPU 0 with a shared `CLOCK_MONOTONIC` deadline.
    - Recorded stock-kernel baseline (`100 ms` RR slice: `AvgBurstMs` ~91-94 ms, `NIVCSW` = 12 per worker in 2.4s) to `~/os_project/logs/baseline_stock_kernel.txt`.
+
+## Phase 3: Memory Monitor Module `/proc/memstat_g7` (`member3-memory`)
+1. **Header & Export Checks**:
+   - Verified `VMA_ITERATOR` / `for_each_vma` in `include/linux/mm.h` & `mm_types.h`, `mmap_read_lock` in `mmap_lock.h`, and `EXPORT_SYMBOL_GPL` for `find_get_pid`/`get_pid_task`/`get_task_mm`/`mmput`.
+2. **Module & Test Build**:
+   - Built `modules/memstat/memstat.ko` cleanly against stock headers and `tests/memtest.c` with `gcc -Wall -Wextra -Werror`.
+3. **Verification**:
+   - Verified `/proc/memstat_g7` with empty selection, kernel thread (`PID=2 kthreadd`), nonexistent PID (`999999`), invalid PID (`-5` -> `EINVAL`), `memtest` crossing `80 MB` (`RSS=97 MB`, `24661` minor faults, 23 VMAs listed), once-per-process `KERN_WARNING` in `dmesg`, and runtime `threshold_mb` tuning (`80` -> `64`).

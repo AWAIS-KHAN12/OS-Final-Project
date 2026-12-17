@@ -10,3 +10,6 @@ This document records which parts of the project were generated or assisted by a
 
 ## Phase 2
 - **Scheduler & procfs module**: AI agent inspected `include/linux/sched/rt.h`, `kernel/sched/rt.c`, `include/linux/proc_fs.h`, and `include/linux/seq_file.h` in Linux `6.12.90`, wrote `modules/schedinfo/schedinfo.c`, `Makefile`, `tests/schedtest.c`, and `docs/member2_explained.md`. Tested `schedinfo.ko` and `schedtest` live on the stock kernel and recorded `logs/baseline_stock_kernel.txt`.
+
+## Phase 3
+- **Memory module & test**: AI agent verified Linux 6.12 maple-tree VMA iterator (`VMA_ITERATOR`/`for_each_vma`) and PID/MM symbol exports, wrote `modules/memstat/memstat.c`, `Makefile`, `tests/memtest.c`, and `docs/member3_explained.md`, and tested all paths live on the VM.
