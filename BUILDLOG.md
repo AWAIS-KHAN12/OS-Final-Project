@@ -16,3 +16,13 @@
    - Extracted working tree `~/os_project/kernel/linux-6.12.90` and read-only pristine tree `~/os_project/kernel/linux-6.12.90-pristine` (`chmod -R a-w`).
 5. **Stock Kernel Baseline**:
    - Saved `uname -r` (`6.8.0-155-generic`) and `/proc/sys/kernel/sched_rr_timeslice_ms` (`100`) to `~/os_project/logs/baseline_stock_kernel.txt`.
+
+## Phase 1: Kernel Version, Boot Banner & System Calls (`member1-syscalls`)
+1. **Kernel Source Edits**:
+   - Added `include/uapi/linux/awaisos_info.h` (shared UAPI header).
+   - Added `kernel/awaisos_syscalls.c` (`awaisos_procinfo`=463, `awaisos_groupinfo`=464, `awaisos_pidinfo`=465).
+   - Registered syscalls in `arch/x86/entry/syscalls/syscall_64.tbl`, `include/linux/syscalls.h`, and `kernel/Makefile`.
+   - Added `awaisos` boot banner (`OS=awaisos`, `G=7`, `232398`) to `init/main.c` in `start_kernel()`.
+2. **Test Compilation**:
+   - Command: `gcc -Wall -Wextra -Werror tests/syscall_test.c -o /tmp/syscall_test`
+   - Result: Compiled with zero warnings/errors. (Live syscall tests run in Phase 6 after booting `6.12.90-G7-awaisos`.)
