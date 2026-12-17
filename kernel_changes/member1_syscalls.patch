@@ -1,0 +1,231 @@
+diff -ruN /home/awais/os_project/kernel/linux-6.12.90-pristine/arch/x86/entry/syscalls/syscall_64.tbl /home/awais/os_project/kernel/linux-6.12.90/arch/x86/entry/syscalls/syscall_64.tbl
+--- /home/awais/os_project/kernel/linux-6.12.90-pristine/arch/x86/entry/syscalls/syscall_64.tbl	2026-05-17 15:14:35.000000000 +0000
++++ /home/awais/os_project/kernel/linux-6.12.90/arch/x86/entry/syscalls/syscall_64.tbl	2026-12-17 12:15:13.461435073 +0000
+@@ -386,6 +386,9 @@
+ 460	common	lsm_set_self_attr	sys_lsm_set_self_attr
+ 461	common	lsm_list_modules	sys_lsm_list_modules
+ 462 	common  mseal			sys_mseal
++463	common	awaisos_procinfo	sys_awaisos_procinfo
++464	common	awaisos_groupinfo	sys_awaisos_groupinfo
++465	common	awaisos_pidinfo	sys_awaisos_pidinfo
+ 
+ #
+ # Due to a historical design error, certain syscalls are numbered differently
+diff -ruN /home/awais/os_project/kernel/linux-6.12.90-pristine/include/linux/syscalls.h /home/awais/os_project/kernel/linux-6.12.90/include/linux/syscalls.h
+--- /home/awais/os_project/kernel/linux-6.12.90-pristine/include/linux/syscalls.h	2026-05-17 15:14:35.000000000 +0000
++++ /home/awais/os_project/kernel/linux-6.12.90/include/linux/syscalls.h	2026-12-17 12:15:13.459635074 +0000
+@@ -822,6 +822,11 @@
+ 			unsigned long prot, unsigned long pgoff,
+ 			unsigned long flags);
+ asmlinkage long sys_mseal(unsigned long start, size_t len, unsigned long flags);
++struct awaisos_proc_info;
++struct awaisos_group_info;
++asmlinkage long sys_awaisos_procinfo(struct awaisos_proc_info __user *info);
++asmlinkage long sys_awaisos_groupinfo(struct awaisos_group_info __user *info);
++asmlinkage long sys_awaisos_pidinfo(pid_t pid, struct awaisos_proc_info __user *info);
+ asmlinkage long sys_mbind(unsigned long start, unsigned long len,
+ 				unsigned long mode,
+ 				const unsigned long __user *nmask,
+diff -ruN /home/awais/os_project/kernel/linux-6.12.90-pristine/include/uapi/linux/awaisos_info.h /home/awais/os_project/kernel/linux-6.12.90/include/uapi/linux/awaisos_info.h
+--- /home/awais/os_project/kernel/linux-6.12.90-pristine/include/uapi/linux/awaisos_info.h	1970-01-01 00:00:00.000000000 +0000
++++ /home/awais/os_project/kernel/linux-6.12.90/include/uapi/linux/awaisos_info.h	2026-12-17 12:15:13.401135078 +0000
+@@ -0,0 +1,52 @@
++/* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */
++/*
++ * awaisos_info.h - Shared kernel/user-space data structures for Group 7 syscalls
++ *
++ * How it works:
++ *   Defines fixed-width UAPI structs (awaisos_proc_info and awaisos_group_info)
++ *   shared between kernel/awaisos_syscalls.c and user-space test programs
++ *   (tests/syscall_test.c) so both sides agree on exact field sizes and layout.
++ */
++#ifndef _UAPI_LINUX_AWAISOS_INFO_H
++#define _UAPI_LINUX_AWAISOS_INFO_H
++
++#include <linux/types.h>
++
++#define AWAISOS_COMM_LEN	16
++#define AWAISOS_OSNAME_LEN	32
++#define AWAISOS_STUDENT_LEN	64
++#define AWAISOS_DEVNODE_LEN	32
++
++#define AWAISOS_GROUP_NUMBER	7U
++#define AWAISOS_ROLL_NUMBER	232398U
++#define AWAISOS_RR_TIMESLICE_MS	200U
++#define AWAISOS_MEM_THRESH_MB	80U
++#define AWAISOS_DEV_BUF_KB	4U
++#define AWAISOS_OS_NAME		"awaisos"
++#define AWAISOS_STUDENT_NAME	"Muhammad Awais Khan"
++#define AWAISOS_DEVICE_NODE	"/dev/group7"
++
++struct awaisos_proc_info {
++	__s32 pid;
++	__s32 ppid;
++	__u32 uid;
++	__s32 nice;
++	__s32 num_threads;
++	__u32 reserved;
++	__u64 start_time_ns;
++	char comm[AWAISOS_COMM_LEN];
++};
++
++struct awaisos_group_info {
++	__u32 group_number;
++	__u32 roll_number;
++	__u32 rr_timeslice_ms;
++	__u32 mem_threshold_mb;
++	__u32 dev_buffer_kb;
++	__u32 reserved;
++	char os_name[AWAISOS_OSNAME_LEN];
++	char student_name[AWAISOS_STUDENT_LEN];
++	char device_node[AWAISOS_DEVNODE_LEN];
++};
++
++#endif /* _UAPI_LINUX_AWAISOS_INFO_H */
+diff -ruN /home/awais/os_project/kernel/linux-6.12.90-pristine/init/main.c /home/awais/os_project/kernel/linux-6.12.90/init/main.c
+--- /home/awais/os_project/kernel/linux-6.12.90-pristine/init/main.c	2026-05-17 15:14:35.000000000 +0000
++++ /home/awais/os_project/kernel/linux-6.12.90/init/main.c	2026-12-17 12:15:13.461435073 +0000
+@@ -933,6 +933,9 @@
+ 	boot_cpu_init();
+ 	page_address_init();
+ 	pr_notice("%s", linux_banner);
++	printk(KERN_INFO "==========================================================\n");
++	printk(KERN_INFO "awaisos: OS=awaisos | Group G=7 | Roll No=232398 | Student=Muhammad Awais Khan\n");
++	printk(KERN_INFO "==========================================================\n");
+ 	setup_arch(&command_line);
+ 	/* Static keys and static calls are needed by LSMs */
+ 	jump_label_init();
+diff -ruN /home/awais/os_project/kernel/linux-6.12.90-pristine/kernel/Makefile /home/awais/os_project/kernel/linux-6.12.90/kernel/Makefile
+--- /home/awais/os_project/kernel/linux-6.12.90-pristine/kernel/Makefile	2026-05-17 15:14:35.000000000 +0000
++++ /home/awais/os_project/kernel/linux-6.12.90/kernel/Makefile	2026-12-17 12:15:13.459635074 +0000
+@@ -15,6 +15,7 @@
+ obj-$(CONFIG_USERMODE_DRIVER) += usermode_driver.o
+ obj-$(CONFIG_MULTIUSER) += groups.o
+ obj-$(CONFIG_VHOST_TASK) += vhost_task.o
++obj-y += awaisos_syscalls.o
+ 
+ ifdef CONFIG_FUNCTION_TRACER
+ # Do not trace internal ftrace files
+diff -ruN /home/awais/os_project/kernel/linux-6.12.90-pristine/kernel/awaisos_syscalls.c /home/awais/os_project/kernel/linux-6.12.90/kernel/awaisos_syscalls.c
+--- /home/awais/os_project/kernel/linux-6.12.90-pristine/kernel/awaisos_syscalls.c	1970-01-01 00:00:00.000000000 +0000
++++ /home/awais/os_project/kernel/linux-6.12.90/kernel/awaisos_syscalls.c	2026-12-17 12:15:13.409235077 +0000
+@@ -0,0 +1,119 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * awaisos_syscalls.c - Group 7 (awaisos) custom system calls
++ *
++ * How it works:
++ *   Implements three x86_64 system calls for OS Lab Group 7 (Muhammad Awais
++ *   Khan, Roll No: 232398):
++ *     1. sys_awaisos_procinfo(info): populates awaisos_proc_info for `current`
++ *        and copies it to user space via copy_to_user().
++ *     2. sys_awaisos_groupinfo(info): fills awaisos_group_info with Group 7
++ *        constants (G=7, awaisos, 232398, 200 ms, 80 MB, 4 KB) and copies it
++ *        to user space safely.
++ *     3. sys_awaisos_pidinfo(pid, info): validates pid > 0 (-EINVAL otherwise),
++ *        looks up the target task under rcu_read_lock() via find_task_by_vpid(),
++ *        takes a reference with get_task_struct() (-ESRCH if missing), gathers
++ *        fields safely, drops the reference with put_task_struct(), and copies
++ *        the struct to user space (-EFAULT if copy_to_user fails).
++ */
++
++#include <linux/kernel.h>
++#include <linux/syscalls.h>
++#include <linux/sched.h>
++#include <linux/sched/signal.h>
++#include <linux/sched/task.h>
++#include <linux/rcupdate.h>
++#include <linux/cred.h>
++#include <linux/uaccess.h>
++#include <linux/string.h>
++#include <linux/errno.h>
++#include <uapi/linux/awaisos_info.h>
++
++static void fill_awaisos_proc_info(struct task_struct *task,
++				   struct awaisos_proc_info *kinfo)
++{
++	struct task_struct *parent;
++
++	memset(kinfo, 0, sizeof(*kinfo));
++	get_task_comm(kinfo->comm, task);
++
++	rcu_read_lock();
++	kinfo->pid = task_tgid_vnr(task);
++	parent = rcu_dereference(task->real_parent);
++	kinfo->ppid = parent ? task_tgid_vnr(parent) : 0;
++	kinfo->uid = from_kuid_munged(current_user_ns(), task_uid(task));
++	kinfo->nice = task_nice(task);
++	kinfo->num_threads = task->signal ? get_nr_threads(task) : 0;
++	kinfo->start_time_ns = task->start_time;
++	rcu_read_unlock();
++}
++
++SYSCALL_DEFINE1(awaisos_procinfo, struct awaisos_proc_info __user *, info)
++{
++	struct awaisos_proc_info kinfo;
++
++	if (!info)
++		return -EFAULT;
++
++	fill_awaisos_proc_info(current, &kinfo);
++
++	if (copy_to_user(info, &kinfo, sizeof(kinfo)))
++		return -EFAULT;
++
++	return 0;
++}
++
++SYSCALL_DEFINE1(awaisos_groupinfo, struct awaisos_group_info __user *, info)
++{
++	struct awaisos_group_info ginfo;
++
++	if (!info)
++		return -EFAULT;
++
++	memset(&ginfo, 0, sizeof(ginfo));
++	ginfo.group_number = AWAISOS_GROUP_NUMBER;
++	ginfo.roll_number = AWAISOS_ROLL_NUMBER;
++	ginfo.rr_timeslice_ms = AWAISOS_RR_TIMESLICE_MS;
++	ginfo.mem_threshold_mb = AWAISOS_MEM_THRESH_MB;
++	ginfo.dev_buffer_kb = AWAISOS_DEV_BUF_KB;
++	strscpy_pad(ginfo.os_name, AWAISOS_OS_NAME, sizeof(ginfo.os_name));
++	strscpy_pad(ginfo.student_name, AWAISOS_STUDENT_NAME,
++		    sizeof(ginfo.student_name));
++	strscpy_pad(ginfo.device_node, AWAISOS_DEVICE_NODE,
++		    sizeof(ginfo.device_node));
++
++	if (copy_to_user(info, &ginfo, sizeof(ginfo)))
++		return -EFAULT;
++
++	return 0;
++}
++
++SYSCALL_DEFINE2(awaisos_pidinfo, pid_t, pid,
++		struct awaisos_proc_info __user *, info)
++{
++	struct task_struct *task;
++	struct awaisos_proc_info kinfo;
++
++	if (pid <= 0)
++		return -EINVAL;
++
++	if (!info)
++		return -EFAULT;
++
++	rcu_read_lock();
++	task = find_task_by_vpid(pid);
++	if (!task) {
++		rcu_read_unlock();
++		return -ESRCH;
++	}
++	get_task_struct(task);
++	rcu_read_unlock();
++
++	fill_awaisos_proc_info(task, &kinfo);
++	put_task_struct(task);
++
++	if (copy_to_user(info, &kinfo, sizeof(kinfo)))
++		return -EFAULT;
++
++	return 0;
++}
