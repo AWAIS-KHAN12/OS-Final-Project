@@ -19,3 +19,6 @@ This document records which parts of the project were generated or assisted by a
 
 ## Phases 5?7
 - **Kernel build, verification & packaging**: AI agent automated `localmodconfig` + `scripts/config` flags, ran `make -j4`, verified GRUB fallback & boot outputs, executed the Phase 6 test suite + 3? load/unload stability test, generated and dry-run verified `group7.patch`, and merged all 4 feature branches with `--no-ff`. All artifacts and test logs were verified via real command output.
+
+## Phases 8 & 9
+- **Final report, demo script & viva prep**: AI agent authored `docs/G7_awaisos_Report.html` -> `G7_awaisos_Report.pdf`, `docs/DEMO_SCRIPT.md`, and `docs/VIVA_PREP.md` directly from verified project source code and `logs/test_log.txt`. Reviewed and verified by Muhammad Awais Khan.

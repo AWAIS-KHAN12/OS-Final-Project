@@ -78,3 +78,8 @@
 ## Phase 7: Patch Generation & Artifacts
 - Generated clean `group7.patch` (7 kernel source files, 242 lines) and verified `patch -p1 --dry-run` against `linux-6.12.90-pristine`.
 - Merged all 4 member branches into `main` with `--no-ff`.
+
+## Phases 8 & 9: Report PDF & Viva/Demo Preparation
+- Generated `docs/G7_awaisos_Report.html` and rendered `docs/G7_awaisos_Report.pdf` (505,188 bytes) with inline SVG flow diagrams and all 8 screenshot placeholders.
+- Added `docs/G7_awaisos_Report.pdf` into `~/os_project/G7_Linux_Project.zip` (13,396,164 bytes).
+- Created `docs/DEMO_SCRIPT.md` (<= 3-minute recording script) and `docs/VIVA_PREP.md` (40 viva Q&As, 5 rebuild drills, and file cheat sheet).

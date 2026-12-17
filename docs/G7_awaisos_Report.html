@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>awaisos — OS Lab Final Project Report (Group 7)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 18mm 20mm 18mm;
+    @bottom-center {
+      content: "awaisos (Group 7) — Muhammad Awais Khan (232398)   |   Page " counter(page) " of " counter(pages);
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 10.2pt;
+    line-height: 1.5;
+    color: #1e293b;
+    margin: 0;
+  }
+  h1, h2, h3, h4 {
+    color: #0f172a;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  h1 {
+    font-size: 17pt;
+    border-bottom: 2.5px solid #1d4ed8;
+    padding-bottom: 5px;
+    margin-top: 22px;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-size: 12.5pt;
+    color: #1e3a8a;
+    margin-top: 15px;
+    margin-bottom: 6px;
+  }
+  h3 {
+    font-size: 10.8pt;
+    color: #334155;
+    margin-top: 10px;
+    margin-bottom: 4px;
+  }
+  p { margin: 6px 0 8px 0; text-align: justify; }
+  ul, ol { margin: 5px 0 8px 20px; padding: 0; }
+  li { margin-bottom: 3px; }
+  code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 9pt;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  pre {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8.4pt;
+    line-height: 1.38;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 9px 11px;
+    border-radius: 5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin: 7px 0 10px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px 0;
+    font-size: 9.2pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  th {
+    background: #1e3a8a;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+  }
+  td {
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .cover {
+    text-align: center;
+    padding: 55px 25px 40px 25px;
+    border: 2px solid #1e3a8a;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #eff6ff 0%, #ffffff 45%);
+    page-break-after: always;
+    break-after: page;
+  }
+  .cover .badge {
+    display: inline-block;
+    background: #1e3a8a;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 9.5pt;
+    letter-spacing: 1px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .cover h1 {
+    border: none;
+    font-size: 25pt;
+    color: #0f172a;
+    margin: 10px 0 8px 0;
+  }
+  .cover .subtitle {
+    font-size: 12.5pt;
+    color: #1d4ed8;
+    font-weight: 600;
+    margin-bottom: 26px;
+  }
+  .cover table {
+    max-width: 520px;
+    margin: 20px auto;
+    text-align: left;
+  }
+  .callout {
+    background: #eff6ff;
+    border-left: 4px solid #1d4ed8;
+    padding: 8px 12px;
+    margin: 8px 0 10px 0;
+    border-radius: 0 4px 4px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .callout-warn {
+    background: #fffbeb;
+    border-left: 4px solid #d97706;
+  }
+  .diagram-box {
+    text-align: center;
+    margin: 8px 0 12px 0;
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .diagram-caption {
+    font-size: 8.8pt;
+    color: #475569;
+    margin-top: 4px;
+    font-style: italic;
+  }
+  .screenshot-slot {
+    border: 2px dashed #64748b;
+    background: #f8fafc;
+    border-radius: 6px;
+    padding: 16px 14px;
+    margin: 8px 0 12px 0;
+    text-align: center;
+    color: #334155;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .screenshot-slot strong {
+    display: block;
+    color: #1e3a8a;
+    font-size: 9.8pt;
+    margin-bottom: 3px;
+  }
+  .page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <div class="badge">OPERATING SYSTEMS LAB (CLO-2) &mdash; FINAL SEMESTER PROJECT</div>
+  <h1>awaisos: Custom Linux 6.12.90 Kernel &amp; Subsystems</h1>
+  <div class="subtitle">Kernel System Calls, SCHED_RR Quantum Customization, Memory Monitor &amp; Character Device Driver</div>
+
+  <table>
+    <tr><th>Field</th><th>Details</th></tr>
+    <tr><td><strong>Student Name</strong></td><td>Muhammad Awais Khan (Solo Execution &mdash; All 4 Areas)</td></tr>
+    <tr><td><strong>Roll Number</strong></td><td>232398</td></tr>
+    <tr><td><strong>Group Number (G)</strong></td><td>7</td></tr>
+    <tr><td><strong>OS Name</strong></td><td><code>awaisos</code></td></tr>
+    <tr><td><strong>Target Kernel Release</strong></td><td><code>6.12.90-G7-awaisos</code> (longterm from kernel.org)</td></tr>
+    <tr><td><strong>Course &amp; Outcome</strong></td><td>Operating Systems Lab &mdash; CLO-2</td></tr>
+    <tr><td><strong>Instructor</strong></td><td>Mustabshera Fatima</td></tr>
+    <tr><td><strong>GitHub Account</strong></td><td><code>AWAIS-KHAN12</code></td></tr>
+    <tr><td><strong>Submission Date</strong></td><td>December 17, 2026</td></tr>
+  </table>
+
+  <div class="callout" style="text-align:left; max-width:520px; margin:24px auto 0 auto;">
+    <strong>Solo Project Declaration:</strong> Although this project specification is structured around four member roles (Syscalls, Scheduler, Memory Management, and Character Device Driver), I completed all four subsystems, kernel patches, loadable modules, user-space test suites, verification logs, and documentation individually.
+  </div>
+</div>
+
+<!-- SECTION 1: INTRODUCTION -->
+<h1>1. Introduction</h1>
+<p>
+  The goal of this project is to design, implement, compile, boot, and experimentally validate a customized Linux <code>6.12.90</code> kernel named <strong><code>awaisos</code></strong> inside an Ubuntu 24.04.5 LTS virtual machine. Rather than treating the operating system kernel as a black box, this project modifies core kernel subsystems directly&mdash;adding custom x86_64 system calls, printing a boot-time kernel banner, tuning the real-time round-robin (<code>SCHED_RR</code>) time slice&mdash;and extends the kernel dynamically through three Linux 6.12 loadable kernel modules (LKMs) exposing <code>procfs</code> and <code>/dev</code> interfaces.
+</p>
+<p>
+  All group-specific parameters were derived deterministically from Group Number <strong>G = 7</strong>, verified prior to implementation, and embedded directly across the kernel source, out-of-tree modules, and user-space verification binaries.
+</p>
+
+<table>
+  <tr><th>Parameter</th><th>Derivation Formula (G = 7)</th><th>Computed Value</th><th>Where Enforced</th></tr>
+  <tr><td>Kernel <code>uname -r</code></td><td><code>6.12.90-G&lt;G&gt;-&lt;OSNAME&gt;</code></td><td><code>6.12.90-G7-awaisos</code></td><td><code>CONFIG_LOCALVERSION="-G7-awaisos"</code></td></tr>
+  <tr><td>Boot Banner</td><td>OS name, G, Roll No</td><td><code>awaisos</code>, <code>G=7</code>, <code>232398</code></td><td><code>init/main.c</code> (<code>start_kernel()</code>)</td></tr>
+  <tr><td><code>SCHED_RR</code> Time Slice</td><td><code>((7 mod 4) + 1) * 50 ms</code></td><td><code>200 ms</code></td><td><code>include/linux/sched/rt.h</code> (<code>RR_TIMESLICE</code>)</td></tr>
+  <tr><td>Memory Warning Threshold</td><td><code>64 + 8 * (7 mod 5) MB</code></td><td><code>80 MB</code> / process</td><td><code>modules/memstat/memstat.c</code></td></tr>
+  <tr><td>Device Node &amp; Buffer</td><td><code>/dev/group7</code>, <code>((7 mod 4)+1) KB</code></td><td><code>/dev/group7</code>, <code>4 KB (4096 B)</code></td><td><code>modules/group_dev/group_dev.c</code></td></tr>
+  <tr><td>Procfs Interfaces</td><td><code>/proc/schedinfo_g7</code>, <code>/proc/memstat_g7</code>, <code>/proc/group7_stats</code></td><td>3 procfs entries</td><td><code>schedinfo.ko</code>, <code>memstat.ko</code>, <code>group_dev.ko</code></td></tr>
+  <tr><td>Custom Syscalls (x86_64)</td><td>Next free slots after <code>462 mseal</code></td><td><code>463</code>, <code>464</code>, <code>465</code></td><td><code>syscall_64.tbl</code>, <code>awaisos_syscalls.c</code></td></tr>
+</table>
+
+<!-- SECTION 2: MEMBER 1 -->
+<h1>2. Design of Area 1: Kernel Identity, Boot Banner &amp; System Calls</h1>
+<h2>2.1 Architecture &amp; Version String Choice</h2>
+<p>
+  In Area 1, I established the custom kernel release string, boot banner, and three x86_64 system calls. After inspecting <code>scripts/setlocalversion</code>, I chose <code>CONFIG_LOCALVERSION="-G7-awaisos"</code> with <code>CONFIG_LOCALVERSION_AUTO</code> disabled rather than modifying <code>EXTRAVERSION</code> in the top-level <code>Makefile</code>. Because the kernel tree was extracted from a release tarball (without a <code>.git</code> directory inside the kernel source), <code>scripts/setlocalversion</code> does not append <code>+</code>, <code>-dirty</code>, or a commit hash, yielding an exact <code>uname -r</code> of <code>6.12.90-G7-awaisos</code>.
+</p>
+<p>
+  To guarantee the boot banner always appears early in <code>dmesg</code>, I placed three <code>printk(KERN_INFO ...)</code> calls in <code>init/main.c</code> inside <code>start_kernel()</code> immediately after <code>pr_notice("%s", linux_banner);</code>, outputting <code>awaisos: OS=awaisos | Group G=7 | Roll No=232398 | Student=Muhammad Awais Khan</code>.
+</p>
+
+<h2>2.2 Data Structures &amp; System Calls</h2>
+<p>
+  I created a shared UAPI header, <code>include/uapi/linux/awaisos_info.h</code> (mirrored to <code>tests/awaisos_info.h</code>), using fixed-width <code>__s32</code>, <code>__u32</code>, and <code>__u64</code> types so kernel and user space share identical ABI alignment:
+</p>
+<ul>
+  <li><strong>Syscall 463 (<code>awaisos_procinfo</code>)</strong>: Populates <code>struct awaisos_proc_info</code> (<code>pid</code>, <code>ppid</code>, <code>uid</code>, <code>nice</code>, <code>num_threads</code>, <code>start_time_ns</code>, <code>comm[16]</code>) for <code>current</code> and copies it safely via <code>copy_to_user()</code>.</li>
+  <li><strong>Syscall 464 (<code>awaisos_groupinfo</code>)</strong>: Populates <code>struct awaisos_group_info</code> with Group 7 constants (<code>G=7</code>, <code>232398</code>, <code>awaisos</code>, <code>200 ms</code>, <code>80 MB</code>, <code>/dev/group7</code>, <code>4 KB</code>).</li>
+  <li><strong>Syscall 465 (<code>awaisos_pidinfo</code> &mdash; Bonus)</strong>: Accepts an arbitrary <code>pid_t</code>. Rejects <code>pid &lt;= 0</code> with <code>-EINVAL</code> and <code>NULL</code> pointers with <code>-EFAULT</code>; looks up the target task under <code>rcu_read_lock()</code> using <code>find_task_by_vpid()</code> (returning <code>-ESRCH</code> if absent), acquires a reference via <code>get_task_struct()</code> before unlocking RCU, extracts fields via <code>fill_awaisos_proc_info()</code>, releases via <code>put_task_struct()</code>, and calls <code>copy_to_user()</code> outside all locks.</li>
+</ul>
+
+<div class="diagram-box">
+  <svg width="640" height="105" viewBox="0 0 640 105" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="arr1" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1e3a8a"/></marker></defs>
+    <rect x="6" y="20" width="110" height="58" rx="6" fill="#dbeafe" stroke="#1e3a8a"/>
+    <text x="61" y="44" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">User Space</text>
+    <text x="61" y="60" font-size="9" text-anchor="middle" fill="#334155">syscall(465, pid, buf)</text>
+    <line x1="116" y1="49" x2="146" y2="49" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr1)"/>
+    <rect x="148" y="20" width="118" height="58" rx="6" fill="#e0e7ff" stroke="#1e3a8a"/>
+    <text x="207" y="42" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">Validate Args</text>
+    <text x="207" y="57" font-size="8.5" text-anchor="middle" fill="#334155">pid&lt;=0 -&gt; -EINVAL</text>
+    <text x="207" y="69" font-size="8.5" text-anchor="middle" fill="#334155">!buf -&gt; -EFAULT</text>
+    <line x1="266" y1="49" x2="296" y2="49" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr1)"/>
+    <rect x="298" y="20" width="154" height="58" rx="6" fill="#dcfce7" stroke="#15803d"/>
+    <text x="375" y="40" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">RCU + Refcount</text>
+    <text x="375" y="54" font-size="8.5" text-anchor="middle" fill="#334155">find_task_by_vpid (-ESRCH)</text>
+    <text x="375" y="67" font-size="8.5" text-anchor="middle" fill="#334155">get_task_struct -&gt; read -&gt; put</text>
+    <line x1="452" y1="49" x2="482" y2="49" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr1)"/>
+    <rect x="484" y="20" width="148" height="58" rx="6" fill="#fef3c7" stroke="#b45309"/>
+    <text x="558" y="42" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">Safe Copy Out</text>
+    <text x="558" y="56" font-size="8.5" text-anchor="middle" fill="#334155">memset + copy_to_user</text>
+    <text x="558" y="69" font-size="8.5" text-anchor="middle" fill="#334155">(outside all locks)</text>
+  </svg>
+  <div class="diagram-caption">Figure 2.1: Safe locking and copy flow in <code>sys_awaisos_pidinfo</code> (syscall 465).</div>
+</div>
+
+<!-- SECTION 3: MEMBER 2 -->
+<h1>3. Design of Area 2: Scheduler Modification &amp; <code>/proc/schedinfo_g7</code></h1>
+<h2>3.1 Customizing the <code>SCHED_RR</code> Time Slice to 200 ms</h2>
+<p>
+  In Linux <code>6.12.90</code>, <code>include/linux/sched/rt.h</code> defines <code>RR_TIMESLICE</code> in jiffies (<code>(100 * HZ / 1000)</code>). In <code>kernel/sched/rt.c</code>, <code>int sched_rr_timeslice = RR_TIMESLICE;</code> sets the runtime preemption quantum checked by <code>task_tick_rt()</code>, while <code>sysctl_sched_rr_timeslice = (MSEC_PER_SEC * RR_TIMESLICE) / HZ</code> initializes <code>/proc/sys/kernel/sched_rr_timeslice_ms</code>. By editing <code>include/linux/sched/rt.h</code> to <code>(200 * HZ / 1000)</code> (with <code>CONFIG_HZ=1000</code>), both the live RT quantum and the sysctl report exactly <code>200 ms</code> on boot.
+</p>
+
+<h2>3.2 <code>schedinfo.ko</code> &amp; <code>schedtest.c</code> Architecture</h2>
+<ul>
+  <li><strong>Procfs &amp; <code>seq_file</code></strong>: <code>modules/schedinfo/schedinfo.c</code> uses Linux 6.12's <code>struct proc_ops</code> with <code>single_open</code>, <code>seq_read</code>, <code>seq_lseek</code>, and <code>single_release</code> to expose <code>/proc/schedinfo_g7</code>. Under <code>rcu_read_lock()</code>, <code>for_each_process(task)</code> prints PID, <code>comm</code>, <code>task_nice(task)</code>, mapped policy name (<code>NORMAL</code>, <code>FIFO</code>, <code>RR</code>, <code>BATCH</code>, <code>IDLE</code>, <code>DEADLINE</code>, <code>EXT</code>), and <code>nvcsw</code>/<code>nivcsw</code>.</li>
+  <li><strong>Bonus Runtime Filters</strong>: Three mode-<code>0644</code> module parameters (<code>filter_policy</code> via <code>module_param_string</code>, <code>nice_min</code>, <code>nice_max</code>) allow filtering both at <code>insmod</code> time and live via <code>/sys/module/schedinfo/parameters/</code>.</li>
+  <li><strong>Benchmark Design (<code>tests/schedtest.c</code>)</strong>: Pins worker processes to CPU 0 (while keeping the parent on CPU 1 so RT workers cannot preempt parent pipe writes) and releases them simultaneously against a shared <code>CLOCK_MONOTONIC</code> deadline. It compares CFS nice weights (<code>-5, 0, +10</code>), strict <code>SCHED_RR</code> priorities (<code>20 vs 10</code>), and equal-priority <code>SCHED_RR</code> slices (<code>20 vs 20</code>) by detecting preemption gaps &ge; 20 ms.</li>
+</ul>
+
+<div class="diagram-box">
+  <svg width="640" height="96" viewBox="0 0 640 96" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="arr2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1e3a8a"/></marker></defs>
+    <rect x="8" y="18" width="136" height="56" rx="6" fill="#dbeafe" stroke="#1e3a8a"/>
+    <text x="76" y="40" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">rt.h: RR_TIMESLICE</text>
+    <text x="76" y="56" font-size="8.5" text-anchor="middle" fill="#334155">(200 * HZ / 1000)</text>
+    <line x1="144" y1="46" x2="174" y2="46" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr2)"/>
+    <rect x="176" y="18" width="142" height="56" rx="6" fill="#e0e7ff" stroke="#1e3a8a"/>
+    <text x="247" y="40" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">kernel/sched/rt.c</text>
+    <text x="247" y="56" font-size="8.5" text-anchor="middle" fill="#334155">sched_rr_timeslice = 200j</text>
+    <line x1="318" y1="46" x2="348" y2="46" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr2)"/>
+    <rect x="350" y="18" width="132" height="56" rx="6" fill="#dcfce7" stroke="#15803d"/>
+    <text x="416" y="40" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">/proc/sys/.../ms</text>
+    <text x="416" y="56" font-size="8.5" text-anchor="middle" fill="#334155">Reports: 200</text>
+    <line x1="482" y1="46" x2="512" y2="46" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr2)"/>
+    <rect x="514" y="18" width="118" height="56" rx="6" fill="#fef3c7" stroke="#b45309"/>
+    <text x="573" y="40" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">schedtest (CPU 0)</text>
+    <text x="573" y="56" font-size="8.5" text-anchor="middle" fill="#334155">AvgBurst ~200 ms</text>
+  </svg>
+  <div class="diagram-caption">Figure 3.1: Propagation from compile-time <code>RR_TIMESLICE</code> macro to sysctl and observed RT quantum.</div>
+</div>
+
+<!-- SECTION 4: MEMBER 3 -->
+<h1>4. Design of Area 3: Memory Monitor (<code>/proc/memstat_g7</code>)</h1>
+<h2>4.1 Linux 6.12 VMA Iteration &amp; Locking</h2>
+<p>
+  In Linux 6.1+, the traditional <code>mm->mmap</code> / <code>vma->vm_next</code> linked list was removed in favor of a Maple Tree (<code>mm->mm_mt</code>). Consequently, <code>modules/memstat/memstat.c</code> inspects processes by acquiring <code>find_get_pid()</code> + <code>get_pid_task()</code> (the module-exported PID lookup path), pinning the address space with <code>get_task_mm(task)</code>, locking via <code>mmap_read_lock(mm)</code>, and walking every VMA with <code>VMA_ITERATOR(vmi, mm, 0); for_each_vma(vmi, vma)</code>. Kernel threads (<code>mm == NULL</code>) and nonexistent PIDs are handled gracefully with clear status output, and invalid writes (<code>&lt;= 0</code>) return <code>-EINVAL</code>.
+</p>
+
+<h2>4.2 Threshold Warning (80 MB) &amp; Anti-Spam Design</h2>
+<p>
+  Group 7's memory threshold is <code>80 MB</code> (tunable at runtime via <code>/sys/module/memstat/parameters/threshold_mb</code>). Threshold enforcement runs both <strong>on every <code>/proc/memstat_g7</code> read</strong> and via a <strong>periodic <code>delayed_work</code> scanner</strong> every <code>2 * HZ</code>. Inside the RCU loop of the background scanner, the module acquires <code>task_lock(task)</code> to read <code>get_mm_rss(task->mm)</code> directly instead of calling <code>mmput()</code> (which may sleep). To prevent <code>dmesg</code> flooding, a 64-entry spinlock-protected cache records <code>(pid, start_time, threshold_mb)</code> so each offending process triggers <code>pr_warn()</code> once per threshold setting.
+</p>
+
+<div class="diagram-box">
+  <svg width="640" height="96" viewBox="0 0 640 96" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="arr3" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1e3a8a"/></marker></defs>
+    <rect x="6" y="18" width="132" height="56" rx="6" fill="#dbeafe" stroke="#1e3a8a"/>
+    <text x="72" y="40" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">PID Lookup</text>
+    <text x="72" y="56" font-size="8.5" text-anchor="middle" fill="#334155">find_get_pid / get_pid_task</text>
+    <line x1="138" y1="46" x2="164" y2="46" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr3)"/>
+    <rect x="166" y="18" width="146" height="56" rx="6" fill="#e0e7ff" stroke="#1e3a8a"/>
+    <text x="239" y="40" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Lock Address Space</text>
+    <text x="239" y="56" font-size="8.5" text-anchor="middle" fill="#334155">get_task_mm + mmap_read_lock</text>
+    <line x1="312" y1="46" x2="338" y2="46" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr3)"/>
+    <rect x="340" y="18" width="148" height="56" rx="6" fill="#dcfce7" stroke="#15803d"/>
+    <text x="414" y="40" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">6.12 Maple Tree Walk</text>
+    <text x="414" y="56" font-size="8.5" text-anchor="middle" fill="#334155">VMA_ITERATOR + for_each_vma</text>
+    <line x1="488" y1="46" x2="514" y2="46" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr3)"/>
+    <rect x="516" y="18" width="118" height="56" rx="6" fill="#fee2e2" stroke="#b91c1c"/>
+    <text x="575" y="40" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">RSS &gt; 80 MB?</text>
+    <text x="575" y="56" font-size="8.5" text-anchor="middle" fill="#334155">Dedup Cache -&gt; pr_warn</text>
+  </svg>
+  <div class="diagram-caption">Figure 4.1: Memory inspection and deduplicated 80 MB threshold alert pipeline in <code>memstat.ko</code>.</div>
+</div>
+
+<!-- SECTION 5: MEMBER 4 -->
+<h1>5. Design of Area 4: Character Device Driver (<code>/dev/group7</code>)</h1>
+<h2>5.1 Device Registration &amp; 4 KB Circular FIFO</h2>
+<p>
+  <code>modules/group_dev/group_dev.c</code> allocates a dynamic major/minor via <code>alloc_chrdev_region()</code>, registers <code>cdev_add()</code>, creates the sysfs class using Linux 6.12's single-argument <code>class_create("group7")</code>, and creates <code>/dev/group7</code> via <code>device_create()</code>. Internally, a <code>4096</code>-byte (<code>4 KB</code>) circular FIFO buffer (<code>ring_buf</code> with <code>buf_head</code>, <code>buf_tail</code>, <code>data_len</code>) and telemetry counters (<code>stat_opens</code>, <code>stat_active_opens</code>, <code>stat_bytes_read</code>, <code>stat_bytes_written</code>, <code>stat_ioctl_clears</code>) are serialized with <code>mutex_lock_interruptible(&amp;dev_mutex)</code>.
+</p>
+<ul>
+  <li><strong>Data Integrity &amp; Error Handling</strong>: Both <code>group_read()</code> and <code>group_write()</code> copy data through a temporary kernel staging buffer before updating ring pointers, ensuring a failing <code>copy_to_user()</code> / <code>copy_from_user()</code> returns <code>-EFAULT</code> without corrupting the buffer. Partial reads and writes are supported, and writing to a full 4 KB buffer returns <code>-ENOSPC</code>.</li>
+  <li><strong>Blocking Read &amp; <code>O_NONBLOCK</code> (Bonus)</strong>: When <code>data_len == 0</code>, <code>group_read()</code> releases <code>dev_mutex</code> and either returns <code>-EAGAIN</code> (if <code>O_NONBLOCK</code>) or sleeps via <code>wait_event_interruptible(read_wq, READ_ONCE(data_len) &gt; 0)</code> until <code>group_write()</code> calls <code>wake_up_interruptible(&amp;read_wq)</code>.</li>
+  <li><strong>IOCTL &amp; Telemetry (Bonus)</strong>: Shared header <code>group_dev_ioctl.h</code> defines <code>GROUP7_IOC_CLEAR</code> (<code>_IO('g', 1)</code>) and <code>GROUP7_IOC_GET_COUNT</code> (<code>_IOR('g', 2, int)</code>), while <code>/proc/group7_stats</code> exposes live driver counters. Permissions remain secure (<code>0600 root:root</code>; <code>devtest</code> runs via <code>sudo</code>, with a scoped <code>udev</code> rule documented for non-root group access).</li>
+</ul>
+
+<div class="diagram-box">
+  <svg width="640" height="100" viewBox="0 0 640 100" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="arr4" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1e3a8a"/></marker></defs>
+    <rect x="6" y="18" width="128" height="58" rx="6" fill="#dbeafe" stroke="#1e3a8a"/>
+    <text x="70" y="38" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">2 Forked Writers</text>
+    <text x="70" y="53" font-size="8.5" text-anchor="middle" fill="#334155">write(/dev/group7)</text>
+    <text x="70" y="66" font-size="8.5" text-anchor="middle" fill="#334155">wake_up_interruptible</text>
+    <line x1="134" y1="47" x2="164" y2="47" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr4)"/>
+    <rect x="166" y="18" width="144" height="58" rx="6" fill="#fef3c7" stroke="#b45309"/>
+    <text x="238" y="38" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">dev_mutex + 4KB FIFO</text>
+    <text x="238" y="53" font-size="8.5" text-anchor="middle" fill="#334155">mutex_lock_interruptible</text>
+    <text x="238" y="66" font-size="8.5" text-anchor="middle" fill="#334155">ring_buf[4096] (-ENOSPC)</text>
+    <line x1="310" y1="47" x2="340" y2="47" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr4)"/>
+    <rect x="342" y="18" width="146" height="58" rx="6" fill="#dcfce7" stroke="#15803d"/>
+    <text x="415" y="38" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Reader + WaitQueue</text>
+    <text x="415" y="53" font-size="8.5" text-anchor="middle" fill="#334155">O_NONBLOCK -&gt; -EAGAIN</text>
+    <text x="415" y="66" font-size="8.5" text-anchor="middle" fill="#334155">wait_event_interruptible</text>
+    <line x1="488" y1="47" x2="518" y2="47" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr4)"/>
+    <rect x="520" y="18" width="114" height="58" rx="6" fill="#e0e7ff" stroke="#1e3a8a"/>
+    <text x="577" y="40" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">IOCTL &amp; Procfs</text>
+    <text x="577" y="54" font-size="8.5" text-anchor="middle" fill="#334155">CLEAR / GET_COUNT</text>
+    <text x="577" y="66" font-size="8.5" text-anchor="middle" fill="#334155">/proc/group7_stats</text>
+  </svg>
+  <div class="diagram-caption">Figure 5.1: Synchronized 4 KB circular FIFO, wait queue, and telemetry flow in <code>group_dev.ko</code>.</div>
+</div>
+
+<!-- SECTION 6: BUILD STEPS -->
+<h1>6. Kernel Configuration, Build &amp; Installation Steps</h1>
+<p>The following condensed commands from <code>BUILDLOG.md</code> built and installed <code>6.12.90-G7-awaisos</code> inside Ubuntu 24.04.5 LTS:</p>
+<pre>sudo apt update &amp;&amp; sudo apt install -y build-essential libncurses-dev bison flex libssl-dev libelf-dev bc dwarves git wget xz-utils fakeroot tmux
+wget https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.90.tar.xz
+grep " linux-6.12.90.tar.xz$" sha256sums.asc | sha256sum -c -
+tar -xf linux-6.12.90.tar.xz   # + second read-only copy in linux-6.12.90-pristine
+
+cd ~/os_project/kernel/linux-6.12.90
+cp /boot/config-$(uname -r) .config
+yes "" | make localmodconfig
+scripts/config --set-str SYSTEM_TRUSTED_KEYS "" --set-str SYSTEM_REVOCATION_KEYS "" --disable SYSTEM_TRUSTED_KEYS --disable SYSTEM_REVOCATION_KEYS
+scripts/config --disable DEBUG_INFO_BTF --disable DEBUG_INFO_DWARF5 --enable DEBUG_INFO_NONE
+scripts/config --set-str LOCALVERSION "-G7-awaisos" --disable LOCALVERSION_AUTO
+make olddefconfig &amp;&amp; make syncconfig &amp;&amp; make -s kernelrelease   # -&gt; 6.12.90-G7-awaisos
+
+make -j$(nproc) 2&gt;&amp;1 | tee ~/os_project/logs/build.log
+# Took VM snapshot "pre-kernel-install" before install
+sudo make modules_install &amp;&amp; sudo make install
+# Enabled visible GRUB menu (GRUB_TIMEOUT_STYLE=menu, GRUB_TIMEOUT=5) with 6.8.0-155-generic fallback
+sudo update-grub &amp;&amp; sudo reboot
+
+# After reboot into 6.12.90-G7-awaisos, rebuilt out-of-tree modules:
+make -C /lib/modules/$(uname -r)/build M=$PWD modules</pre>
+
+<!-- SECTION 7: TEST RESULTS & SCREENSHOTS -->
+<h1 class="page-break">7. Test Results &amp; Verification Screenshots</h1>
+<h2>7.1 Boot Verification &amp; Custom System Calls (Area 1)</h2>
+<pre>$ uname -r
+6.12.90-G7-awaisos
+
+$ sudo dmesg | grep -i -C 1 awaisos
+[    0.000000] ==========================================================
+[    0.000000] awaisos: OS=awaisos | Group G=7 | Roll No=232398 | Student=Muhammad Awais Khan
+[    0.000000] ==========================================================
+
+$ /tmp/g7_tests/syscall_test 1
+[PASS] awaisos_procinfo succeeded  -&gt; PID=2422 PPID=2387 UID=1000 Comm=syscall_test Nice=0 Threads=1
+[PASS] awaisos_groupinfo succeeded -&gt; OS=awaisos Roll=232398 G=7 RR=200ms Mem=80MB Dev=/dev/group7 Buf=4KB
+[PASS] awaisos_pidinfo(1) succeeded -&gt; PID=1 PPID=0 UID=0 Comm=systemd Nice=0 Threads=1
+[PASS] procinfo(NULL) -&gt; EFAULT | groupinfo(NULL) -&gt; EFAULT | pidinfo(1, NULL) -&gt; EFAULT
+[PASS] pidinfo(-5) -&gt; EINVAL | pidinfo(0) -&gt; EINVAL | pidinfo(999999) -&gt; ESRCH
+Summary: 0 failure(s)</pre>
+
+<div class="screenshot-slot">
+  <strong>[SCREENSHOT PLACEHOLDER 1 &amp; 2: <code>screenshots/uname-r.png</code> and <code>screenshots/dmesg-banner.png</code>]</strong>
+  Insert terminal screenshots showing <code>uname -r</code> (<code>6.12.90-G7-awaisos</code>) and <code>sudo dmesg | grep -i -C 1 awaisos</code>.
+</div>
+<div class="screenshot-slot">
+  <strong>[SCREENSHOT PLACEHOLDER 3: <code>screenshots/syscall-test.png</code>]</strong>
+  Insert terminal screenshot showing full output of <code>./syscall_test 1</code> (syscalls 463, 464, 465 and error paths).
+</div>
+
+<h2>7.2 Scheduler Before-and-After Table &amp; <code>/proc/schedinfo_g7</code> (Area 2)</h2>
+<table>
+  <tr><th>Experiment / Metric (Pinned to CPU 0)</th><th>Stock Kernel (<code>6.8.0-155-generic</code>, <code>100 ms</code>)</th><th>Custom Kernel (<code>6.12.90-G7-awaisos</code>, <code>200 ms</code>)</th></tr>
+  <tr><td><code>/proc/sys/kernel/sched_rr_timeslice_ms</code></td><td><code>100</code></td><td><code>200</code></td></tr>
+  <tr><td>Test 1: CFS <code>nice</code> <code>-5 / 0 / +10</code> CPU share</td><td><code>73.3% / 24.0% / 2.6%</code></td><td><code>73.3% / 24.1% / 2.6%</code></td></tr>
+  <tr><td>Test 2: <code>SCHED_RR</code> prio <code>20 vs 10</code> CPU share</td><td><code>100.0% / 0.0%</code></td><td><code>100.0% / 0.0%</code></td></tr>
+  <tr><td>Test 3: <code>SCHED_RR</code> equal (<code>20 vs 20</code>, 2.4 s) share</td><td><code>51.5% / 48.5%</code></td><td><code>50.0% / 50.0%</code></td></tr>
+  <tr><td>Test 3: Involuntary Switches (<code>NIVCSW</code> A / B)</td><td><code>12 / 12</code></td><td><code>10 / 8</code></td></tr>
+  <tr><td>Test 3: Measured Mean Uninterrupted Burst</td><td><code>94.1 ms / 91.0 ms</code></td><td><strong><code>199.9 ms / 199.7 ms</code></strong></td></tr>
+</table>
+<p>
+  <strong>Analysis:</strong> CFS fairness and strict RT priority preemption are preserved, while equal-priority <code>SCHED_RR</code> workers double their uninterrupted run window from <code>~91&ndash;94 ms</code> to <code>~199.7&ndash;199.9 ms</code> and incur fewer involuntary context switches, directly matching the <code>200 ms</code> <code>RR_TIMESLICE</code>. Runtime filtering via <code>/sys/module/schedinfo/parameters/filter_policy=RR</code> isolated <code>multipathd</code> (1 of 156 tasks), and <code>insmod</code> filtering (<code>filter_policy=NORMAL nice_min=-20 nice_max=-1</code>) listed 47 tasks.
+</p>
+
+<div class="screenshot-slot">
+  <strong>[SCREENSHOT PLACEHOLDER 4 &amp; 5: <code>screenshots/schedtest-timeslice.png</code> and <code>screenshots/proc-schedinfo-g7.png</code>]</strong>
+  Insert screenshots of <code>cat /proc/sys/kernel/sched_rr_timeslice_ms</code> + <code>sudo ./schedtest</code> and <code>/proc/schedinfo_g7</code> filtering.
+</div>
+
+<h2>7.3 Memory Monitor &amp; 80 MB Threshold Alert (Area 3)</h2>
+<pre>$ echo 2 &gt; /proc/memstat_g7 &amp;&amp; cat /proc/memstat_g7     -&gt; PID=2 (kthreadd): Address Space: None (kernel thread)
+$ echo 999999 &gt; /proc/memstat_g7 &amp;&amp; cat /proc/memstat_g7 -&gt; Selected PID 999999: process not found
+$ /tmp/g7_tests/memtest 8 12 0
+  Step 1 (8 MB):  VmSize=10872 KB  RSS=9868 KB   MinFlt=2133
+  Step 10 (80 MB): VmSize=84600 KB  RSS=83660 KB  MinFlt=20565
+  Step 12 (96 MB): VmSize=100984 KB RSS=100044 KB MinFlt=24661
+/proc/memstat_g7: PID=2454 (memtest) | RSS=100008 KB (97 MB) | VMAs=23 (listed via VMA_ITERATOR)
+$ sudo dmesg | grep awaisos_memstat
+[  256.554277] awaisos_memstat: WARNING PID 2454 (memtest) RSS=97 MB (100008 KB) exceeds threshold 80 MB [G=7, Roll=232398]</pre>
+
+<div class="screenshot-slot">
+  <strong>[SCREENSHOT PLACEHOLDER 6 &amp; 7: <code>screenshots/memtest-proc-memstat.png</code> and <code>screenshots/dmesg-mem-warning.png</code>]</strong>
+  Insert screenshots showing <code>./memtest</code> + <code>/proc/memstat_g7</code> VMA output and the single <code>dmesg</code> 80 MB warning.
+</div>
+
+<h2>7.4 Character Device Driver &amp; 3&times; Stability Cycling (Area 4)</h2>
+<pre>$ sudo /tmp/g7_tests/devtest
+[PASS] IOCTL CLEAR + GET_COUNT -&gt; count=0
+[PASS] O_NONBLOCK read on empty buffer -&gt; EAGAIN
+[PASS] Concurrent 2-writer test: 1120 bytes read, W1=40/40, W2=40/40, 0 corruptions
+[PASS] Partial write on near-full buffer: wrote 4000 + 96 = 4096 bytes
+[PASS] Write on full 4096-byte buffer -&gt; ENOSPC
+[PASS] Partial reads (10 + 6 bytes) left 4080 bytes in buffer
+[PASS] write(NULL) -&gt; EFAULT
+[PASS] Blocking read woke up on write and received "WAKEUP_G7_232398"
+/proc/group7_stats: Total Opens=5, Active Opens=0, Read=1152 B, Written=5232 B, IOCTL Clears=5
+Summary: 0 failure(s)
+
+# 3x insmod/rmmod cycle on schedinfo.ko, memstat.ko, group_dev.ko: 9/9 cycles OK
+# dmesg oops/BUG check: Clean: 0 Oops / BUG / Call Trace entries in dmesg.</pre>
+
+<div class="screenshot-slot">
+  <strong>[SCREENSHOT PLACEHOLDER 8: <code>screenshots/devtest-proc-stats.png</code>]</strong>
+  Insert screenshot showing <code>sudo ./devtest</code> output and <code>/proc/group7_stats</code>.
+</div>
+
+<!-- SECTION 8: PROBLEMS FACED -->
+<h1>8. Problems Faced &amp; Solutions</h1>
+<table>
+  <tr><th>Problem Encountered</th><th>Root Cause</th><th>Solution Applied</th></tr>
+  <tr><td><code>make kernelrelease</code> printed <code>6.12.90</code> without <code>-G7-awaisos</code> after <code>scripts/config</code></td><td><code>include/config/auto.conf</code> was not yet regenerated</td><td>Ran <code>make syncconfig</code> before <code>make kernelrelease</code>; confirmed <code>6.12.90-G7-awaisos</code></td></tr>
+  <tr><td><code>SCHED_NORMAL</code> undeclared when compiling <code>schedtest.c</code></td><td>User-space <code>&lt;sched.h&gt;</code> exposes <code>SCHED_OTHER</code> (kernel internal name is <code>SCHED_NORMAL</code>)</td><td>Used <code>SCHED_OTHER</code> in user space while mapping <code>SCHED_NORMAL</code> in <code>schedinfo.c</code></td></tr>
+  <tr><td><code>schedtest</code> Test 2/3 showed staggered RT worker start times</td><td>Parent process (<code>SCHED_OTHER</code>) on CPU 0 was preempted by the first woken <code>SCHED_RR</code> child before writing to the second child</td><td>Pinned parent to CPU 1 while workers contended on CPU 0 with a shared <code>CLOCK_MONOTONIC</code> deadline</td></tr>
+  <tr><td><code>/proc/schedinfo_g7</code> filter failed when echoed via <code>tee</code></td><td>Sysfs string writes include a trailing newline (<code>"RR\n"</code>)</td><td>Trimmed trailing whitespace/newlines before <code>strcasecmp()</code> and display</td></tr>
+  <tr><td><code>find_task_by_vpid</code> undefined in LKM build; <code>mmput</code> unsafe inside RCU</td><td><code>find_task_by_vpid</code> is not exported to modules, and <code>mmput()</code> can sleep</td><td>Used exported <code>find_get_pid()</code> + <code>get_pid_task()</code> in queries, and <code>task_lock()</code> in the RCU scanner</td></tr>
+  <tr><td><code>devtest.c</code> failed with <code>-Werror=nonnull</code> on <code>write(fd, NULL, 8)</code></td><td>GCC compile-time nonnull attribute check blocked testing kernel <code>-EFAULT</code></td><td>Used <code>const void * volatile bad_ptr = NULL;</code> to exercise runtime kernel validation</td></tr>
+  <tr><td>GRUB menu stayed hidden despite editing <code>/etc/default/grub</code></td><td>Cloud-image override <code>/etc/default/grub.d/50-cloudimg-settings.cfg</code> forced <code>GRUB_TIMEOUT=0</code></td><td>Updated both files to <code>GRUB_TIMEOUT_STYLE=menu</code>, <code>GRUB_TIMEOUT=5</code>, then ran <code>update-grub</code></td></tr>
+  <tr><td>Broad <code>diff -ruN</code> captured generated build headers (57k lines)</td><td>Build output files (e.g. SELinux <code>flask.h</code>, <code>.vmlinux.export.c</code>) existed in working tree</td><td>Generated <code>group7.patch</code> from clean staged copies of the 7 modified/added source files (242 lines) and verified <code>patch -p1 --dry-run</code></td></tr>
+</table>
+
+<!-- SECTION 9: AI USE & SOLO DECLARATION -->
+<h1>9. AI-Use Declaration &amp; Solo Student Note</h1>
+<div class="callout">
+  <strong>AI-Use Declaration (from <code>AI_USE_LOG.md</code>):</strong> An AI coding agent was used during this project to inspect Linux <code>6.12.90</code> kernel headers for API changes, assist in writing kernel syscall/module/test C code and documentation, troubleshoot build and scheduler benchmark edge cases, and format this report. I, <strong>Muhammad Awais Khan (Roll No: 232398)</strong>, personally reviewed all generated source code, diffs, and documentation, and executed and verified all kernel builds, module load/unload tests, and user-space test suites on the live virtual machine.
+</div>
+<div class="callout callout-warn">
+  <strong>Individual Completion Note:</strong> This project was designed for a four-member team, but was completed entirely by a single student, <strong>Muhammad Awais Khan (Roll Number: 232398, Group G = 7)</strong>, covering all four areas (Member 1: System Calls &amp; Kernel Build; Member 2: Scheduler &amp; <code>/proc/schedinfo_g7</code>; Member 3: Memory Monitor &amp; <code>/proc/memstat_g7</code>; Member 4: Character Device Driver <code>/dev/group7</code> &amp; <code>/proc/group7_stats</code>).
+</div>
+
+</body>
+</html>
