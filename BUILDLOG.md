@@ -26,3 +26,15 @@
 2. **Test Compilation**:
    - Command: `gcc -Wall -Wextra -Werror tests/syscall_test.c -o /tmp/syscall_test`
    - Result: Compiled with zero warnings/errors. (Live syscall tests run in Phase 6 after booting `6.12.90-G7-awaisos`.)
+
+## Phase 2: Scheduler Modification & `/proc/schedinfo_g7` (`member2-scheduler`)
+1. **Kernel Scheduler Edit**:
+   - Modified `include/linux/sched/rt.h`: `RR_TIMESLICE` changed from `(100 * HZ / 1000)` to `(200 * HZ / 1000)`.
+   - Saved diff to `kernel_changes/member2_scheduler.patch`.
+2. **Kernel Module (`modules/schedinfo/schedinfo.c`)**:
+   - Built against stock `6.8.0-155-generic` headers cleanly; verified `/proc/schedinfo_g7`, runtime `filter_policy=RR`, and `nice_min=0` via `/sys/module/schedinfo/parameters/`.
+   - *Fix applied*: Trimmed trailing `\n` from `filter_policy` when echoed via `tee` to sysfs.
+3. **Scheduler Benchmark (`tests/schedtest.c`)**:
+   - *Issue*: Initially, when parent shared CPU 0 with `SCHED_RR` children, the first child preempted the parent before the second child received its start message.
+   - *Fix*: Pinned parent to CPU 1 while workers contended on CPU 0 with a shared `CLOCK_MONOTONIC` deadline.
+   - Recorded stock-kernel baseline (`100 ms` RR slice: `AvgBurstMs` ~91-94 ms, `NIVCSW` = 12 per worker in 2.4s) to `~/os_project/logs/baseline_stock_kernel.txt`.

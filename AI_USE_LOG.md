@@ -7,3 +7,6 @@ This document records which parts of the project were generated or assisted by a
 
 ## Phase 1
 - **System calls & boot banner**: AI agent inspected `syscall_64.tbl`, `syscalls.h`, `setlocalversion`, `init/main.c`, and `sched.h` in Linux `6.12.90`, wrote `awaisos_info.h`, `awaisos_syscalls.c`, `tests/syscall_test.c`, and `docs/member1_explained.md`. Reviewed diffs and verified clean compilation with `gcc -Wall -Wextra -Werror`.
+
+## Phase 2
+- **Scheduler & procfs module**: AI agent inspected `include/linux/sched/rt.h`, `kernel/sched/rt.c`, `include/linux/proc_fs.h`, and `include/linux/seq_file.h` in Linux `6.12.90`, wrote `modules/schedinfo/schedinfo.c`, `Makefile`, `tests/schedtest.c`, and `docs/member2_explained.md`. Tested `schedinfo.ko` and `schedtest` live on the stock kernel and recorded `logs/baseline_stock_kernel.txt`.

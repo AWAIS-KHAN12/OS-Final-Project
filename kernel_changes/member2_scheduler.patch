@@ -1,0 +1,10 @@
+--- /home/awais/os_project/kernel/linux-6.12.90-pristine/include/linux/sched/rt.h	2026-05-17 15:14:35.000000000 +0000
++++ /home/awais/os_project/kernel/linux-6.12.90/include/linux/sched/rt.h	2026-12-17 12:18:15.366022051 +0000
+@@ -79,6 +79,6 @@
+  * default timeslice is 100 msecs (used only for SCHED_RR tasks).
+  * Timeslices get refilled after they expire.
+  */
+-#define RR_TIMESLICE		(100 * HZ / 1000)
++#define RR_TIMESLICE		(200 * HZ / 1000) /* Group 7 (awaisos): 200 ms */
+ 
+ #endif /* _LINUX_SCHED_RT_H */
