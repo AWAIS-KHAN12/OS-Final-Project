@@ -46,3 +46,13 @@
    - Built `modules/memstat/memstat.ko` cleanly against stock headers and `tests/memtest.c` with `gcc -Wall -Wextra -Werror`.
 3. **Verification**:
    - Verified `/proc/memstat_g7` with empty selection, kernel thread (`PID=2 kthreadd`), nonexistent PID (`999999`), invalid PID (`-5` -> `EINVAL`), `memtest` crossing `80 MB` (`RSS=97 MB`, `24661` minor faults, 23 VMAs listed), once-per-process `KERN_WARNING` in `dmesg`, and runtime `threshold_mb` tuning (`80` -> `64`).
+
+## Phase 4: Character Device Driver `/dev/group7` (`member4-device`)
+1. **Header Verification**:
+   - Confirmed one-argument `class_create(const char *name)` in `include/linux/device/class.h` and `wait_event_interruptible()` in `include/linux/wait.h`.
+2. **Module & Test Build**:
+   - Built `modules/group_dev/group_dev.ko` cleanly against stock headers.
+   - *Fix applied*: Wrapped `NULL` pointer in `const void * volatile bad_ptr = NULL;` in `tests/devtest.c` to satisfy `-Werror=nonnull` while still exercising kernel `-EFAULT`.
+3. **Verification**:
+   - Loaded `group_dev.ko` (`insmod`) -> verified `/dev/group7` (`240, 0`) and `/proc/group7_stats`.
+   - `sudo /tmp/devtest`: 0 failures across `IOCTL CLEAR/GET_COUNT`, `O_NONBLOCK` (`EAGAIN`), concurrent 2-writer test (`W1=40/40`, `W2=40/40`, 1120 bytes, 0 corruptions), partial write/read, full-buffer (`ENOSPC`), `EFAULT`, and blocking-read wakeup. Unloaded cleanly (`rmmod`).

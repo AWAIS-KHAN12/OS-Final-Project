@@ -13,3 +13,6 @@ This document records which parts of the project were generated or assisted by a
 
 ## Phase 3
 - **Memory module & test**: AI agent verified Linux 6.12 maple-tree VMA iterator (`VMA_ITERATOR`/`for_each_vma`) and PID/MM symbol exports, wrote `modules/memstat/memstat.c`, `Makefile`, `tests/memtest.c`, and `docs/member3_explained.md`, and tested all paths live on the VM.
+
+## Phase 4
+- **Character device driver**: AI agent verified Linux 6.12 `class_create(name)` and `wait.h` APIs, wrote `modules/group_dev/group_dev_ioctl.h`, `group_dev.c`, `Makefile`, `tests/devtest.c`, and `docs/member4_explained.md`, and verified all concurrency, ioctl, blocking-read, and procfs stats paths live on the VM.
