@@ -4,3 +4,6 @@ This document records which parts of the project were generated or assisted by a
 
 ## Phase 0
 - **VM provisioning & workspace scaffolding**: AI agent configured VMware cloud-init seed (`user-data`, `meta-data`), verified derived parameter arithmetic, and generated initial repository skeleton (`PARAMS.md`, `README.md`, `BUILDLOG.md`, `AI_USE_LOG.md`). Reviewed and verified via live VM command outputs.
+
+## Phase 2
+- **Scheduler & procfs module**: AI agent inspected `include/linux/sched/rt.h`, `kernel/sched/rt.c`, `include/linux/proc_fs.h`, and `include/linux/seq_file.h` in Linux `6.12.90`, wrote `modules/schedinfo/schedinfo.c`, `Makefile`, `tests/schedtest.c`, and `docs/member2_explained.md`. Tested `schedinfo.ko` and `schedtest` live on the stock kernel and recorded `logs/baseline_stock_kernel.txt`.
